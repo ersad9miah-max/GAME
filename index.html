@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>আপনার হাত কত দ্রুত?</title>
+<meta name="claude:search" content="বাংলা রিঅ্যাকশন টাইম গেম। পর্দা সবুজ হলেই চাপ দিতে হয়, পাঁচ রাউন্ড পরে গড় সময় আর খেতাব দেখায়। Reaction speed test game.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#eef2ff;--ink:#171a4a;--idle:#3d46c2;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10122e;--ink:#eef0ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10122e;--ink:#eef0ff;color-scheme:dark}
+*{box-sizing:inherit}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Baloo Da 2','Noto Sans Bengali',sans-serif;text-align:center}
+main{max-width:460px;min-height:100%;margin:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-size:2rem;font-weight:800}
+p{margin:0}
+#pad{flex:1;min-height:300px;border:0;border-radius:28px;background:var(--idle);color:#fff;font:800 2rem 'Baloo Da 2',sans-serif;cursor:pointer;padding:20px;touch-action:manipulation}
+#pad.wait{background:#c92a3f}#pad.go{background:#0b7a43}
+.btn{display:block;width:100%;border:2px solid var(--ink);border-radius:16px;padding:12px;font:800 1.15rem 'Baloo Da 2',sans-serif;background:none;color:var(--ink);text-decoration:none;cursor:pointer}
+.yt{background:#d60000;border-color:#d60000;color:#fff;font-size:1.35rem}
+#result{display:none;flex-direction:column;gap:12px;margin:auto 0}
+#score{font-size:4rem;font-weight:800;line-height:1.1}
+#rank{font-size:1.6rem;font-weight:800}
+</style>
+</head>
+<body>
+<main>
+<h1>আপনার হাত কত দ্রুত?</h1>
+<p id="info">পর্দা সবুজ হলেই চাপ দিন। মোট ৫ রাউন্ড।</p>
+<button id="pad">শুরু করতে চাপুন</button>
+<section id="result">
+<div id="score"></div>
+<div id="rank"></div>
+<p>গেমটা ভালো লাগলে চ্যানেলটা সাবস্ক্রাইব করে পাশে থাকুন 🙏</p>
+<a class="btn yt" id="yt" target="_blank" rel="noopener">▶ সাবস্ক্রাইব করুন</a>
+<button class="btn" id="share">বন্ধুকে চ্যালেঞ্জ দিন</button>
+<button class="btn" id="again">আবার খেলুন</button>
+</section>
+</main>
+<script>
+const CHANNEL="https://youtube.com/@abdulazizhimel-6580"; // এখানে আপনার চ্যানেলের লিঙ্ক
+const $=id=>document.getElementById(id), bn=n=>n.toLocaleString('bn-BD',{useGrouping:false});
+const pad=$('pad');let state='idle',times=[],timer,start,avg;
+$('yt').href=CHANNEL+(CHANNEL.includes('/@')?'?sub_confirmation=1':'');
+function show(cls,text){pad.className=cls;pad.textContent=text}
+function wait(){state='wait';show('wait','অপেক্ষা করুন…');timer=setTimeout(()=>{state='go';show('go','চাপুন!');start=performance.now()},1500+Math.random()*2500)}
+function tap(){
+ if(state==='idle'||state==='next')return wait();
+ if(state==='wait'){clearTimeout(timer);state='next';return show('','আগেই চেপেছেন! আবার চাপুন')}
+ const t=Math.round(performance.now()-start);times.push(t);
+ if(times.length<5){state='next';show('',bn(t)+' মি.সে. · রাউন্ড '+bn(times.length)+'/৫ শেষ। আবার চাপুন')}
+ else finish();
+}
+function finish(){
+ avg=Math.round(times.reduce((a,b)=>a+b)/5);
+ pad.style.display=$('info').style.display='none';$('result').style.display='flex';
+ $('score').textContent=bn(avg)+' মি.সে.';
+ $('rank').textContent=avg<250?'⚡ বিদ্যুৎ গতি!':avg<320?'🐆 চিতাবাঘ!':avg<420?'🙂 বেশ ভালো':'🐢 আরামপ্রিয় কচ্ছপ';
+}
+pad.addEventListener('pointerdown',tap);
+pad.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();tap()}});
+$('again').onclick=()=>{times=[];state='idle';$('result').style.display='none';pad.style.display=$('info').style.display='';show('','শুরু করতে চাপুন')};
+$('share').onclick=async()=>{
+ const text='আমার রিঅ্যাকশন টাইম '+bn(avg)+' মি.সে.! আপনি কি আমাকে হারাতে পারবেন?';
+ try{await navigator.clipboard.writeText(text);$('share').textContent='লেখা কপি হয়েছে, গেমের লিঙ্কসহ পাঠান'}
+ catch(e){$('share').textContent=text}
+};
+</script>
+</body>
+</html>
